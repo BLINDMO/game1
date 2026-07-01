@@ -1,6 +1,8 @@
 import { EPIC_PLUS, LOT_TIER_ODDS, PITY_EPIC_WINDOW, PITY_RARE_WINDOW, RARE_PLUS, RARITY_INFO, RARITY_ORDER } from '../data/rarityTables'
 import { generateItem } from '../data/items'
-import type { InventoryItem, LotTier, PlayerState, Rarity, RolledItem } from './types'
+import type { Category, InventoryItem, LotTier, PlayerState, Rarity, RolledItem } from './types'
+
+const SPECIALIZATION_BIAS = 0.55
 
 function weightedPick(weights: Record<Rarity, number>, pool: Rarity[]): Rarity {
   const total = pool.reduce((s, r) => s + weights[r], 0)
@@ -18,7 +20,7 @@ export interface PityState {
 }
 
 export function rollRarity(tier: number, pity: PityState): { rarity: Rarity; pity: PityState } {
-  const odds = LOT_TIER_ODDS[Math.min(tier, 3)]
+  const odds = LOT_TIER_ODDS[Math.min(tier, 5)]
   const nextPity = { ...pity }
   let rarity: Rarity
 
@@ -56,7 +58,12 @@ export function rollItemValue(rarity: Rarity, unitShare: number): number {
   return Math.max(0.5, Math.round(unitShare * mult * 100) / 100)
 }
 
-export function openLot(lot: LotTier, lotPrice: number, initialPity: PityState): { items: RolledItem[]; finalPity: PityState } {
+export function openLot(
+  lot: LotTier,
+  lotPrice: number,
+  initialPity: PityState,
+  specialization: Category | null = null,
+): { items: RolledItem[]; finalPity: PityState } {
   const count = rollItemCount(lot)
   const unitShare = lotPrice / count
   let pity = initialPity
@@ -64,7 +71,8 @@ export function openLot(lot: LotTier, lotPrice: number, initialPity: PityState):
   for (let i = 0; i < count; i++) {
     const rolled = rollRarity(lot.tier, pity)
     pity = rolled.pity
-    const generated = generateItem(rolled.rarity)
+    const categoryHint = specialization && Math.random() < SPECIALIZATION_BIAS ? specialization : undefined
+    const generated = generateItem(rolled.rarity, categoryHint)
     const value = rollItemValue(rolled.rarity, unitShare)
     items.push({ ...generated, value })
   }
@@ -99,10 +107,16 @@ export function netWorth(player: PlayerState, kept: InventoryItem[]): number {
   return player.cash + kept.reduce((s, i) => s + i.value, 0)
 }
 
-export function isLotUnlocked(lot: LotTier, currentNetWorth: number): boolean {
+export function isLotUnlocked(lot: LotTier, currentNetWorth: number, repIndex: number): boolean {
   if (lot.locked) return false
-  return currentNetWorth >= lot.unlockNetWorth
+  return currentNetWorth >= lot.unlockNetWorth && repIndex >= lot.unlockRepIndex
 }
+
+export const SPECIALIZATION_UNLOCK_REP_INDEX = 1 // Rep II
+export const SCOUTS_UNLOCK_REP_INDEX = 2 // Rep III
+export const RESPEC_COST = 200
+export const SCOUT_HIRE_COSTS = [150, 400, 900]
+export const MAX_SCOUTS = 3
 
 export function fmtMoney(n: number): string {
   return `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`

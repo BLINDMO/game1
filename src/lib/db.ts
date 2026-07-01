@@ -22,7 +22,21 @@ export const PLAYER_ID = 1
 
 export async function ensurePlayer(): Promise<PlayerState> {
   const existing = await db.player.get(PLAYER_ID)
-  if (existing) return existing
+  if (existing) {
+    // backfill fields added after initial release so older local saves don't crash
+    if (existing.specialization === undefined || existing.scoutCount === undefined || existing.pendingOffers === undefined) {
+      const patched: PlayerState = {
+        ...existing,
+        specialization: existing.specialization ?? null,
+        scoutCount: existing.scoutCount ?? 0,
+        scoutTraits: existing.scoutTraits ?? [],
+        pendingOffers: existing.pendingOffers ?? [],
+      }
+      await db.player.put(patched)
+      return patched
+    }
+    return existing
+  }
   const fresh: PlayerState = {
     id: PLAYER_ID,
     cash: 20,
@@ -31,6 +45,10 @@ export async function ensurePlayer(): Promise<PlayerState> {
     sinceRare: 0,
     sinceEpic: 0,
     totalOpens: 0,
+    specialization: null,
+    scoutCount: 0,
+    scoutTraits: [],
+    pendingOffers: [],
   }
   await db.player.put(fresh)
   return fresh

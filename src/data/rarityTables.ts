@@ -17,6 +17,8 @@ export const LOT_TIER_ODDS: Record<number, Record<Rarity, number>> = {
   1: { Junk: 45, Common: 30, Uncommon: 15, Rare: 7, Epic: 2.5, Legendary: 0.4, Grail: 0.1 },
   2: { Junk: 38, Common: 30, Uncommon: 18, Rare: 9.5, Epic: 3.5, Legendary: 0.7, Grail: 0.3 },
   3: { Junk: 30, Common: 28, Uncommon: 21, Rare: 13, Epic: 6, Legendary: 1.5, Grail: 0.5 },
+  4: { Junk: 22, Common: 25, Uncommon: 24, Rare: 18, Epic: 9, Legendary: 1.7, Grail: 0.3 },
+  5: { Junk: 14, Common: 20, Uncommon: 25, Rare: 24, Epic: 13.5, Legendary: 3, Grail: 0.5 },
 }
 
 export const RARE_PLUS: Rarity[] = ['Rare', 'Epic', 'Legendary', 'Grail']

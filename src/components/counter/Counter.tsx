@@ -1,13 +1,15 @@
-import type { InventoryItem, PlayerState, Transaction } from '../../lib/types'
+import type { InventoryItem, PlayerState, ScoutOffer, Transaction } from '../../lib/types'
 import { fmtMoney, netWorth, repTier } from '../../lib/economy'
 
 interface CounterProps {
   player: PlayerState
   kept: InventoryItem[]
   transactions: Transaction[]
+  onApprove: (offer: ScoutOffer) => void
+  onPass: (offer: ScoutOffer) => void
 }
 
-export default function Counter({ player, kept, transactions }: CounterProps) {
+export default function Counter({ player, kept, transactions, onApprove, onPass }: CounterProps) {
   const nw = netWorth(player, kept)
   const rep = repTier(player.repXP)
   const recent = transactions.slice(0, 8)
@@ -29,6 +31,31 @@ export default function Counter({ player, kept, transactions }: CounterProps) {
           </div>
         </div>
       </div>
+
+      {player.pendingOffers.length > 0 && (
+        <div className="mt-6 flex flex-col gap-3">
+          {player.pendingOffers.map((offer, i) => (
+            <div key={offer.id} style={{ transform: `rotate(${i % 2 === 0 ? -1.2 : 1.2}deg)` }} className="paper-card p-3">
+              <p className="font-body text-sm mb-2">✉ Scout: "{offer.message}"</p>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => onApprove(offer)}
+                  disabled={player.cash < offer.price}
+                  className="flex-1 bg-till text-bone font-display text-base tracking-wide py-2 rounded-sm shadow-stack active:scale-95 transition-transform disabled:opacity-40"
+                >
+                  APPROVE
+                </button>
+                <button
+                  onClick={() => onPass(offer)}
+                  className="flex-1 bg-bone border-2 border-ink text-ink font-display text-base tracking-wide py-2 rounded-sm active:scale-95 transition-transform"
+                >
+                  PASS
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       <p className="font-display text-xl mt-6 mb-2 tracking-wide">RECENT LEDGER</p>
       <div className="paper-card divide-y divide-ink/10">

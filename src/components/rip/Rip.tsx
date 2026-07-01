@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import Envelope from './Envelope'
 import StampReveal from './StampReveal'
 import { openLot, fmtMoney, type PityState } from '../../lib/economy'
-import type { LotTier, RolledItem } from '../../lib/types'
+import type { Category, LotTier, RolledItem } from '../../lib/types'
 
 export interface RipOutcome {
   items: RolledItem[]
@@ -16,11 +16,12 @@ interface RipProps {
   lot: LotTier
   lotPrice: number
   pity: PityState
+  specialization: Category | null
   onFinish: (outcome: RipOutcome) => void
 }
 
-export default function Rip({ lot, lotPrice, pity, onFinish }: RipProps) {
-  const rolled = useMemo(() => openLot(lot, lotPrice, pity), [lot, lotPrice, pity])
+export default function Rip({ lot, lotPrice, pity, specialization, onFinish }: RipProps) {
+  const rolled = useMemo(() => openLot(lot, lotPrice, pity, specialization), [lot, lotPrice, pity, specialization])
   const [itemIndex, setItemIndex] = useState(0)
   const [phase, setPhase] = useState<'envelope' | 'reveal'>('envelope')
   const [decisions, setDecisions] = useState<('kept' | 'flipped')[]>([])

@@ -5,18 +5,19 @@ import type { LotTier } from '../../lib/types'
 interface BoardProps {
   cash: number
   currentNetWorth: number
+  repIndex: number
   onBuy: (lot: LotTier) => void
 }
 
 const rotations = [-1.5, 1, -0.8, 1.8, -1.2, 0.6]
 
-export default function Board({ cash, currentNetWorth, onBuy }: BoardProps) {
+export default function Board({ cash, currentNetWorth, repIndex, onBuy }: BoardProps) {
   return (
     <div className="px-4 pt-6 pb-4">
       <h1 className="font-display text-3xl mb-4 tracking-wide">THE BOARD</h1>
       <div className="flex flex-col gap-5">
         {LOT_TIERS.map((lot, i) => {
-          const unlocked = isLotUnlocked(lot, currentNetWorth)
+          const unlocked = isLotUnlocked(lot, currentNetWorth, repIndex)
           const rot = rotations[i % rotations.length]
           return (
             <div

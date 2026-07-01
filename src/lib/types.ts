@@ -27,10 +27,18 @@ export interface InventoryItem extends RolledItem {
 
 export interface Transaction {
   id?: number
-  type: 'buy' | 'flip' | 'scout'
+  type: 'buy' | 'flip' | 'scout' | 'respec'
   amount: number
   timestamp: number
   label: string
+}
+
+export interface ScoutOffer {
+  id: string
+  tier: number
+  price: number
+  message: string
+  createdAt: number
 }
 
 export interface PlayerState {
@@ -41,6 +49,10 @@ export interface PlayerState {
   sinceRare: number
   sinceEpic: number
   totalOpens: number
+  specialization: Category | null
+  scoutCount: number
+  scoutTraits: string[]
+  pendingOffers: ScoutOffer[]
 }
 
 export interface LotTier {
@@ -49,6 +61,7 @@ export interface LotTier {
   priceMin: number
   priceMax: number
   unlockNetWorth: number
+  unlockRepIndex: number
   unlockLabel: string
   flavor: string
   itemsMin: number
