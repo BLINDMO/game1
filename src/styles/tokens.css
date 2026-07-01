@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root {
+    height: 100%;
+  }
+  body {
+    background-color: #C9A876;
+    color: #1F2421;
+    font-family: 'IBM Plex Sans', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+  ::selection {
+    background: #C6A15B;
+    color: #1F2421;
+  }
+}
+
+@layer utilities {
+  .paper-card {
+    background-color: #F1EAD9;
+    box-shadow: 2px 3px 0 rgba(31,36,33,0.15), 5px 7px 10px rgba(31,36,33,0.25);
+  }
+  .foil-shimmer {
+    background: linear-gradient(110deg, transparent 30%, rgba(198,161,91,0.55) 50%, transparent 70%);
+    background-size: 200% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
